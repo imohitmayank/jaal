@@ -117,14 +117,18 @@ search_form = dbc.FormGroup(
     ]
 )
 
+FILTER_HELP = ("column names (in `backticks` if they contain spaces), constants, comparisons, in / not in, "
+               "and / or / not (or & | ~) and brackets. Functions, .str methods, arithmetic and @ are not supported.")
+
 filter_node_form = dbc.FormGroup([
     # dbc.Label("Filter nodes", html_for="filter_nodes"),
     dbc.Textarea(id="filter_nodes", placeholder="Enter filter node query here..."),
     dbc.FormText(
         html.P([
-            "Filter on nodes properties by using ",
+            "Filter on nodes properties by using a subset of the ",
             html.A("Pandas Query syntax",
             href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.query.html"),
+            ": " + FILTER_HELP,
         ]),
         color="secondary",
     ),
@@ -135,9 +139,10 @@ filter_edge_form = dbc.FormGroup([
     dbc.Textarea(id="filter_edges", placeholder="Enter filter edge query here..."),
     dbc.FormText(
         html.P([
-            "Filter on edges properties by using ",
+            "Filter on edges properties by using a subset of the ",
             html.A("Pandas Query syntax",
             href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.query.html"),
+            ": " + FILTER_HELP,
         ]),
         color="secondary",
     ),

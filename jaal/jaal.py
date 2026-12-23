@@ -4,6 +4,7 @@ Author: Mohit Mayank
 Main class for Jaal network visualization dashboard
 """
 # import
+import os
 import dash
 import visdcc
 import pandas as pd
@@ -14,6 +15,8 @@ import dash_bootstrap_components as dbc
 from dash.exceptions import PreventUpdate
 from dash.dependencies import Input, Output, State
 from .datasets.parse_dataframe import parse_dataframe
+from .filter_query import filter_dataframe
+from .host_check import add_host_check, is_loopback_bind
 from .layout import get_app_layout, get_distinct_colors, create_color_legend, DEFAULT_COLOR, DEFAULT_NODE_SIZE, DEFAULT_EDGE_SIZE
 
 # class
@@ -50,39 +53,39 @@ class Jaal:
         return graph_data
 
     def _callback_filter_nodes(self, graph_data, filter_nodes_text):
-        """Filter the nodes based on the Python query syntax
+        """Filter the nodes based on a subset of the pandas query syntax (see filter_query.py)
         """
         self.filtered_data = self.data.copy()
         node_df = pd.DataFrame(self.filtered_data['nodes'])
         try:
-            node_list = node_df.query(filter_nodes_text)['id'].tolist()
+            node_list = filter_dataframe(node_df, filter_nodes_text)['id'].tolist()
             nodes = []
             for node in self.filtered_data['nodes']:
                 if node['id'] in node_list:
                     nodes.append(node)
             self.filtered_data['nodes'] = nodes
             graph_data = self.filtered_data
-        except:
+        except Exception as e:
             graph_data = self.data
-            print("wrong node filter query!!")
+            print("wrong node filter query!!", e)
         return graph_data
 
     def _callback_filter_edges(self, graph_data, filter_edges_text):
-        """Filter the edges based on the Python query syntax
+        """Filter the edges based on a subset of the pandas query syntax (see filter_query.py)
         """
         self.filtered_data = self.data.copy()
         edges_df = pd.DataFrame(self.filtered_data['edges'])
         try:
-            edges_list = edges_df.query(filter_edges_text)['id'].tolist()
+            edges_list = filter_dataframe(edges_df, filter_edges_text)['id'].tolist()
             edges = []
             for edge in self.filtered_data['edges']:
                 if edge['id'] in edges_list:
                     edges.append(edge)
             self.filtered_data['edges'] = edges
             graph_data = self.filtered_data
-        except:
+        except Exception as e:
             graph_data = self.data
-            print("wrong edge filter query!!")
+            print("wrong edge filter query!!", e)
         return graph_data
 
     def _callback_color_nodes(self, graph_data, color_nodes_value):
@@ -326,6 +329,7 @@ class Jaal:
 
             host: string
                 ip address on which to run the dash server (default: 127.0.0.1)
+                if it is a loopback address, requests with any other Host header get a 403
 
             port: string
                 port on which to expose the dash server (default: 8050)
@@ -338,5 +342,9 @@ class Jaal:
         """
         # call the create_graph function
         app = self.create(directed=directed, vis_opts=vis_opts)
+        # on a loopback address, only answer to local names (create() is left alone, as it can be behind any host name)
+        host = host or os.getenv("HOST", "127.0.0.1")
+        if is_loopback_bind(host):
+            add_host_check(app.server, host)
         # run the server
         app.run(debug=debug, host=host, port=port)

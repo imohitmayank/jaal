@@ -63,7 +63,7 @@ After running the plot, the console will prompt the default localhost address (`
 At present, the dashboard consist of following sections,
 1. **Setting panel:** here we can play with the graph data, it further contain following sections:
     - **Search:** can be used to find a node in graph
-    - **Filter:** supports pandas query language and can be used to filter the graph data based on nodes or edge features.
+    - **Filter:** supports a subset of the pandas query language and can be used to filter the graph data based on nodes or edge features. See [filter syntax](#filter-syntax).
     - **Color:** can be used to color nodes or edges based on their categorical features. Note, currently only features with at max 20 cardinality are supported. 
     - **Size:** can be used to size nodes or edges based on their numerical features.
 2. **Graph:** the network graph in all its glory :)
@@ -83,6 +83,20 @@ At present, the dashboard consist of following sections,
 <img src="jaal/assets/jaal_size.gif" alt="dashboard"/>
 
 ## 👉 Extra settings
+
+### Filter syntax
+
+The filter boxes support the following subset of the [pandas query syntax](https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.query.html),
+
+| Supported | Example |
+| --- | --- |
+| Comparisons (`==`, `!=`, `<`, `<=`, `>`, `>=`) of columns and constants | `weight > 10`, `1 < weight <= 5` |
+| `in` and `not in` | `title in ["Jon-Snow", "Arya-Stark"]` |
+| `and`, `or`, `not` (or `&`, <code>&#124;</code>, `~`) and brackets | `weight > 10 and not (strength == "medium")` |
+| Boolean columns | `is_alive` |
+| Backticks, for column names which have spaces or are Python keywords | `` `from` == "59" `` |
+
+Everything else is rejected, and the graph is shown unfiltered. This includes function and method calls (like `title.str.contains("Jon")`), attributes, arithmetic (like `weight * 2 > 10`), indexing and `@` variables. To filter on such values, add them as a column in the dataframe before the `Jaal` call.
 
 ### Display edge label
 
@@ -153,6 +167,10 @@ gunicorn jaal_app:server
 Note, `Jaal.create()` takes `directed` and `vis_opts` as arguments. (same as `Jaal.plot()` except the `host` and `port` arguments)
 
 ## 👉 Common Problems
+
+### 403 Forbidden
+
+By default `plot()` runs on `127.0.0.1` and, to protect from malicious web pages, only answers to requests made to a local name (like `localhost:8050` or `127.0.0.1:8050`). If you open the dashboard with another host name, for example through a proxy, use `Jaal.create()` and host it on your own server (see [Using gunicorn](#using-gunicorn)). Note, Jaal has no login, so anyone who can reach that server can use the dashboard.
 
 ### Port related issue
 

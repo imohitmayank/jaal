@@ -76,7 +76,7 @@ At present, the dashboard consist of the following sections,
    
    a. **Search:** can be used to highlight a node in the graph
    
-   b. **Filter:** supports pandas query language and can be used to filter the graph data based on nodes or edge features.
+   b. **Filter:** supports a subset of the pandas query language (see the README for the syntax) and can be used to filter the graph data based on nodes or edge features.
    
    c. **Color:** can be used to color nodes or edges based on their categorical features. Note, currently only features with at max 20 cardinality are supported.
 
